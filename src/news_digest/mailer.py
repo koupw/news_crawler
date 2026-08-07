@@ -146,5 +146,5 @@ def send_digest(settings: Settings, html: str, plain: str) -> None:
     finally:
         try:
             smtp.quit()
-        except Exception:  # noqa: BLE001 — best-effort cleanup
-            pass
+        except Exception as exc:  # noqa: BLE001 — best-effort cleanup
+            log.debug("SMTP quit failed for %s:%s (%s)", host, port, exc)

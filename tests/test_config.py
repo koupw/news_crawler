@@ -14,7 +14,6 @@ from __future__ import annotations
 import pytest
 from pydantic import SecretStr, ValidationError
 
-
 # Minimal valid env fixture; tests override specific fields as needed.
 MINIMAL_ENV = {
     "SMTP_HOST": "smtp.example.com",

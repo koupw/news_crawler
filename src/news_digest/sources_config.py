@@ -41,7 +41,7 @@ Example::
 from __future__ import annotations
 
 import tomllib
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Literal
 
@@ -89,14 +89,14 @@ def load_sources(path: str | Path) -> dict[str, list[SourceConfig]]:
                 f"expected one of {sorted(VALID_CATEGORIES)}"
             )
         if not isinstance(entries, list):
-            raise ValueError(
+            raise ValueError(  # noqa: TRY004 — module contract: all validation failures raise ValueError
                 f"category {category!r} must be a list of sources in {path}"
             )
 
         sources: list[SourceConfig] = []
         for i, entry in enumerate(entries):
             if not isinstance(entry, dict):
-                raise ValueError(
+                raise ValueError(  # noqa: TRY004 — module contract: all validation failures raise ValueError
                     f"category {category!r}[{i}] must be a table in {path}"
                 )
 

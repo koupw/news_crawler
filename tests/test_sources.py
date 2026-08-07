@@ -6,7 +6,7 @@ All HTTP is mocked with respx; no real network requests are made.
 from __future__ import annotations
 
 import logging
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 import httpx
@@ -103,7 +103,7 @@ def test_rss_rfc822_time_parsed_as_aware_utc(rss_source: SourceConfig) -> None:
     gpt5 = next(i for i in items if i.url.endswith("/gpt5-released"))
     assert gpt5.published_at is not None
     assert gpt5.published_at.tzinfo is not None  # aware
-    assert gpt5.published_at == datetime(2025, 7, 15, 14, 30, 0, tzinfo=timezone.utc)
+    assert gpt5.published_at == datetime(2025, 7, 15, 14, 30, 0, tzinfo=UTC)
 
 
 @respx.mock
@@ -116,7 +116,7 @@ def test_rss_iso8601_time_parsed(rss_source: SourceConfig) -> None:
     claude = next(i for i in items if "Claude" in i.title)
     assert claude.published_at is not None
     assert claude.published_at.tzinfo is not None
-    assert claude.published_at == datetime(2025, 7, 10, 9, 15, 0, tzinfo=timezone.utc)
+    assert claude.published_at == datetime(2025, 7, 10, 9, 15, 0, tzinfo=UTC)
 
 
 @respx.mock
@@ -129,7 +129,7 @@ def test_rss_timezone_offset_normalized_to_utc(rss_source: SourceConfig) -> None
     gemini = next(i for i in items if "Gemini" in i.title)
     assert gemini.published_at is not None
     # 18:00 -0700 → 01:00 UTC next day
-    assert gemini.published_at == datetime(2025, 7, 3, 1, 0, 0, tzinfo=timezone.utc)
+    assert gemini.published_at == datetime(2025, 7, 3, 1, 0, 0, tzinfo=UTC)
 
 
 @respx.mock
@@ -198,7 +198,7 @@ def test_html_time_datetime_attr_parsed(html_source: SourceConfig) -> None:
     ai_reg = next(i for i in items if "AI Regulation" in i.title)
     assert ai_reg.published_at is not None
     assert ai_reg.published_at.tzinfo is not None
-    assert ai_reg.published_at == datetime(2025, 7, 14, 0, 0, 0, tzinfo=timezone.utc)
+    assert ai_reg.published_at == datetime(2025, 7, 14, 0, 0, 0, tzinfo=UTC)
 
 
 @respx.mock

@@ -16,7 +16,6 @@ from __future__ import annotations
 import datetime as _dt
 import smtplib
 from email.mime.multipart import MIMEMultipart
-from email.mime.text import MIMEText
 from unittest.mock import MagicMock, patch
 
 import pytest
@@ -25,22 +24,21 @@ from pydantic import SecretStr
 from news_digest.config import Settings
 from news_digest.mailer import MailAuthError, MailSendError, send_digest
 
-
 # ---------------------------------------------------------------------------
 # Helpers
 # ---------------------------------------------------------------------------
 
 
 def _settings(**overrides: object) -> Settings:
-    base = dict(
-        smtp_host="smtp.example.com",
-        smtp_port=465,
-        smtp_user="user@example.com",
-        smtp_password=SecretStr("super-secret-pw"),
-        mail_from="from@example.com",
-        mail_to=["a@example.com", "b@example.com"],
-        tz="Asia/Shanghai",
-    )
+    base = {
+        "smtp_host": "smtp.example.com",
+        "smtp_port": 465,
+        "smtp_user": "user@example.com",
+        "smtp_password": SecretStr("super-secret-pw"),
+        "mail_from": "from@example.com",
+        "mail_to": ["a@example.com", "b@example.com"],
+        "tz": "Asia/Shanghai",
+    }
     base.update(overrides)
     return Settings(**base)  # type: ignore[arg-type]
 
@@ -67,8 +65,8 @@ def test_send_digest_465_uses_smtp_ssl() -> None:
     with patch("smtplib.SMTP_SSL", return_value=smtp_mock) as mock_ssl, patch(
         "smtplib.SMTP"
     ) as mock_plain, patch("news_digest.mailer.datetime") as mock_dt:
-        mock_dt.now.return_value = _dt.datetime(2026, 8, 7, 10, 0)
-        mock_dt.side_effect = lambda *a, **kw: _dt.datetime(*a, **kw)
+        mock_dt.now.return_value = _dt.datetime(2026, 8, 7, 10, 0, tzinfo=_dt.UTC)
+        mock_dt.side_effect = lambda *a, **kw: _dt.datetime(*a, **kw)  # noqa: DTZ001 — passthrough forwards caller-supplied args
         send_digest(settings, "<h1>html</h1>", "plain")
 
     mock_ssl.assert_called_once()
@@ -91,8 +89,8 @@ def test_send_digest_587_uses_smtp_with_starttls() -> None:
     with patch("smtplib.SMTP", return_value=smtp_mock) as mock_plain, patch(
         "smtplib.SMTP_SSL"
     ) as mock_ssl, patch("news_digest.mailer.datetime") as mock_dt:
-        mock_dt.now.return_value = _dt.datetime(2026, 8, 7, 10, 0)
-        mock_dt.side_effect = lambda *a, **kw: _dt.datetime(*a, **kw)
+        mock_dt.now.return_value = _dt.datetime(2026, 8, 7, 10, 0, tzinfo=_dt.UTC)
+        mock_dt.side_effect = lambda *a, **kw: _dt.datetime(*a, **kw)  # noqa: DTZ001 — passthrough forwards caller-supplied args
         send_digest(settings, "<h1>html</h1>", "plain")
 
     mock_plain.assert_called_once()
@@ -116,8 +114,8 @@ def test_message_is_alternative_multipart_with_correct_parts() -> None:
     with patch("smtplib.SMTP_SSL", return_value=smtp_mock), patch(
         "news_digest.mailer.datetime"
     ) as mock_dt:
-        mock_dt.now.return_value = _dt.datetime(2026, 8, 7, 10, 0)
-        mock_dt.side_effect = lambda *a, **kw: _dt.datetime(*a, **kw)
+        mock_dt.now.return_value = _dt.datetime(2026, 8, 7, 10, 0, tzinfo=_dt.UTC)
+        mock_dt.side_effect = lambda *a, **kw: _dt.datetime(*a, **kw)  # noqa: DTZ001 — passthrough forwards caller-supplied args
         send_digest(settings, "<h1>hello</h1>", "plain body")
 
     msg = smtp_mock.send_message.call_args.args[0]
@@ -156,12 +154,12 @@ def test_subject_uses_settings_timezone() -> None:
     settings = _settings(tz="America/Los_Angeles")
     smtp_mock = _make_smtp_mock()
 
-    fixed = _dt.datetime(2026, 12, 31, 23, 0)  # in America/Los_Angeles
+    fixed = _dt.datetime(2026, 12, 31, 23, 0, tzinfo=_dt.UTC)  # in America/Los_Angeles
     with patch("smtplib.SMTP_SSL", return_value=smtp_mock), patch(
         "news_digest.mailer.datetime"
     ) as mock_dt, patch("news_digest.mailer.ZoneInfo") as mock_zi:
         mock_dt.now.return_value = fixed
-        mock_dt.side_effect = lambda *a, **kw: _dt.datetime(*a, **kw)
+        mock_dt.side_effect = lambda *a, **kw: _dt.datetime(*a, **kw)  # noqa: DTZ001 — passthrough forwards caller-supplied args
         send_digest(settings, "h", "p")
         mock_zi.assert_called_once_with("America/Los_Angeles")
 
@@ -185,8 +183,8 @@ def test_authentication_error_raises_mail_auth_error_no_password() -> None:
     with patch("smtplib.SMTP_SSL", return_value=smtp_mock), patch(
         "news_digest.mailer.datetime"
     ) as mock_dt:
-        mock_dt.now.return_value = _dt.datetime(2026, 8, 7, 10, 0)
-        mock_dt.side_effect = lambda *a, **kw: _dt.datetime(*a, **kw)
+        mock_dt.now.return_value = _dt.datetime(2026, 8, 7, 10, 0, tzinfo=_dt.UTC)
+        mock_dt.side_effect = lambda *a, **kw: _dt.datetime(*a, **kw)  # noqa: DTZ001 — passthrough forwards caller-supplied args
         with pytest.raises(MailAuthError) as exc_info:
             send_digest(settings, "h", "p")
 
@@ -207,8 +205,8 @@ def test_connection_error_raises_mail_send_error_no_password() -> None:
     with patch("smtplib.SMTP_SSL", return_value=smtp_mock), patch(
         "news_digest.mailer.datetime"
     ) as mock_dt:
-        mock_dt.now.return_value = _dt.datetime(2026, 8, 7, 10, 0)
-        mock_dt.side_effect = lambda *a, **kw: _dt.datetime(*a, **kw)
+        mock_dt.now.return_value = _dt.datetime(2026, 8, 7, 10, 0, tzinfo=_dt.UTC)
+        mock_dt.side_effect = lambda *a, **kw: _dt.datetime(*a, **kw)  # noqa: DTZ001 — passthrough forwards caller-supplied args
         with pytest.raises(MailSendError) as exc_info:
             send_digest(settings, "h", "p")
 
@@ -229,8 +227,8 @@ def test_quit_called_on_generic_smtp_exception() -> None:
     with patch("smtplib.SMTP_SSL", return_value=smtp_mock), patch(
         "news_digest.mailer.datetime"
     ) as mock_dt:
-        mock_dt.now.return_value = _dt.datetime(2026, 8, 7, 10, 0)
-        mock_dt.side_effect = lambda *a, **kw: _dt.datetime(*a, **kw)
+        mock_dt.now.return_value = _dt.datetime(2026, 8, 7, 10, 0, tzinfo=_dt.UTC)
+        mock_dt.side_effect = lambda *a, **kw: _dt.datetime(*a, **kw)  # noqa: DTZ001 — passthrough forwards caller-supplied args
         with pytest.raises(MailSendError):
             send_digest(settings, "h", "p")
 
@@ -250,8 +248,8 @@ def test_timeout_raises_mail_send_error() -> None:
     with patch("smtplib.SMTP_SSL", return_value=smtp_mock), patch(
         "news_digest.mailer.datetime"
     ) as mock_dt:
-        mock_dt.now.return_value = _dt.datetime(2026, 8, 7, 10, 0)
-        mock_dt.side_effect = lambda *a, **kw: _dt.datetime(*a, **kw)
+        mock_dt.now.return_value = _dt.datetime(2026, 8, 7, 10, 0, tzinfo=_dt.UTC)
+        mock_dt.side_effect = lambda *a, **kw: _dt.datetime(*a, **kw)  # noqa: DTZ001 — passthrough forwards caller-supplied args
         with pytest.raises(MailSendError):
             send_digest(settings, "h", "p")
 
@@ -271,8 +269,8 @@ def test_exceptions_do_not_leak_password_in_repr_or_str() -> None:
     with patch("smtplib.SMTP_SSL", return_value=smtp_mock), patch(
         "news_digest.mailer.datetime"
     ) as mock_dt:
-        mock_dt.now.return_value = _dt.datetime(2026, 8, 7, 10, 0)
-        mock_dt.side_effect = lambda *a, **kw: _dt.datetime(*a, **kw)
+        mock_dt.now.return_value = _dt.datetime(2026, 8, 7, 10, 0, tzinfo=_dt.UTC)
+        mock_dt.side_effect = lambda *a, **kw: _dt.datetime(*a, **kw)  # noqa: DTZ001 — passthrough forwards caller-supplied args
         with pytest.raises(MailAuthError) as exc_info:
             send_digest(settings, "h", "p")
 

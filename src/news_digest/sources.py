@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import logging
 import time
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from typing import TYPE_CHECKING
 from urllib.parse import urljoin
 
@@ -55,7 +55,7 @@ def fetch_source(cfg: SourceConfig, category: str) -> list[NewsItem]:
             logger.warning("Unknown source kind %r for %r", cfg.kind, cfg.name)
             return []
 
-    except Exception as exc:
+    except Exception as exc:  # noqa: BLE001 — per-source isolation: never propagate
         logger.warning("Failed to fetch source %r: %s", cfg.name, exc)
         return []
 
@@ -161,7 +161,7 @@ def _parse_feedparser_time(entry: feedparser.FeedParserDict) -> datetime | None:
 def _struct_time_to_utc(tm: time.struct_time) -> datetime:
     """Convert time.struct_time to aware UTC datetime."""
     # feedparser's struct_time is already in UTC
-    return datetime(*tm[:6], tzinfo=timezone.utc)
+    return datetime(*tm[:6], tzinfo=UTC)
 
 
 def _parse_time_string(time_str: str) -> datetime | None:
@@ -179,13 +179,15 @@ def _parse_time_string(time_str: str) -> datetime | None:
         "%Y-%m-%d",              # 2025-07-10 (date only)
     ):
         try:
-            dt = datetime.strptime(time_str, fmt)
+            dt = datetime.strptime(  # noqa: DTZ007 — loop matches both aware (%z) and naive formats
+                time_str, fmt
+            )
             # Ensure timezone-aware
             if dt.tzinfo is None:
-                dt = dt.replace(tzinfo=timezone.utc)
+                dt = dt.replace(tzinfo=UTC)
             else:
                 # Convert to UTC
-                dt = dt.astimezone(timezone.utc)
+                dt = dt.astimezone(UTC)
             return dt
         except ValueError:
             continue
@@ -195,9 +197,9 @@ def _parse_time_string(time_str: str) -> datetime | None:
         from email.utils import parsedate_to_datetime
         dt = parsedate_to_datetime(time_str)
         if dt.tzinfo is None:
-            dt = dt.replace(tzinfo=timezone.utc)
+            dt = dt.replace(tzinfo=UTC)
         else:
-            dt = dt.astimezone(timezone.utc)
+            dt = dt.astimezone(UTC)
         return dt
     except (ValueError, TypeError):
         pass
@@ -217,7 +219,7 @@ def _parse_html(content: str, cfg: SourceConfig, category: str) -> list[NewsItem
             # For list pages, this won't give us structured data
             # So we always fall back to BS4 for structured extraction
             pass
-    except Exception as exc:
+    except Exception as exc:  # noqa: BLE001 — trafilatura may raise anything; BS4 fallback must run
         logger.debug("trafilatura extraction failed: %s", exc)
 
     # BS4 fallback (primary for list pages)

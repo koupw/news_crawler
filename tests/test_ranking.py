@@ -2,9 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
-
-import pytest
+from datetime import UTC, datetime
 
 from news_digest.models import NewsItem
 
@@ -29,7 +27,7 @@ def _item(
 
 def _dt(minutes_ago: int) -> datetime:
     """Return an aware UTC datetime ``minutes_ago`` minutes before a fixed reference."""
-    ref = datetime(2025, 8, 7, 12, 0, tzinfo=timezone.utc)
+    ref = datetime(2025, 8, 7, 12, 0, tzinfo=UTC)
     from datetime import timedelta
 
     return ref - timedelta(minutes=minutes_ago)

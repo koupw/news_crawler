@@ -2,12 +2,9 @@
 
 from __future__ import annotations
 
-from datetime import datetime, timezone, timedelta
-
-import pytest
+from datetime import UTC, datetime, timedelta, timezone
 
 from news_digest.models import NewsItem
-
 
 # ---------------------------------------------------------------------------
 # Helpers
@@ -32,7 +29,7 @@ def _item(
 
 def _three_categories() -> dict[str, list[NewsItem]]:
     """One item per category, easy to assert on."""
-    t = datetime(2026, 8, 7, 0, 30, tzinfo=timezone.utc)  # -> 08:30 Shanghai (+08:00)
+    t = datetime(2026, 8, 7, 0, 30, tzinfo=UTC)  # -> 08:30 Shanghai (+08:00)
     return {
         "agent": [_item("Agent News 1", url="https://a.example/1", source="VB", category="agent", published_at=t)],
         "stock": [_item("Stock News 1", url="https://b.example/1", source="CLS", category="stock", published_at=t)],
@@ -127,7 +124,7 @@ class TestRenderHtmlDatetime:
         """2026-08-07T00:30:00+00:00 -> 2026-08-07 08:30 Shanghai."""
         from news_digest.digest import render_html
 
-        dt = datetime(2026, 8, 7, 0, 30, tzinfo=timezone.utc)
+        dt = datetime(2026, 8, 7, 0, 30, tzinfo=UTC)
         cats = {"agent": [_item("T", published_at=dt)], "stock": [], "world": []}
         html = render_html(cats)
         assert "2026-08-07 08:30" in html
@@ -147,7 +144,7 @@ class TestRenderHtmlDatetime:
         """Naive datetime (no tzinfo) is treated as UTC and converted."""
         from news_digest.digest import render_html
 
-        dt = datetime(2026, 8, 7, 0, 30)  # naive
+        dt = datetime(2026, 8, 7, 0, 30)  # noqa: DTZ001 — intentionally naive; this test exercises the naive-input branch
         cats = {"agent": [_item("T", published_at=dt)], "stock": [], "world": []}
         html = render_html(cats)
         assert "2026-08-07 08:30" in html
@@ -164,7 +161,7 @@ class TestRenderHtmlDatetime:
         """UTC late-night (23:00) -> Shanghai next day (07:00 next day)."""
         from news_digest.digest import render_html
 
-        dt = datetime(2026, 8, 6, 23, 0, tzinfo=timezone.utc)  # -> 2026-08-07 07:00 Shanghai
+        dt = datetime(2026, 8, 6, 23, 0, tzinfo=UTC)  # -> 2026-08-07 07:00 Shanghai
         cats = {"agent": [_item("T", published_at=dt)], "stock": [], "world": []}
         html = render_html(cats)
         assert "2026-08-07 07:00" in html
@@ -391,7 +388,7 @@ class TestTimezoneParam:
         """Passing tz='UTC' renders the time in UTC, not Shanghai."""
         from news_digest.digest import render_html
 
-        dt = datetime(2026, 8, 7, 0, 30, tzinfo=timezone.utc)
+        dt = datetime(2026, 8, 7, 0, 30, tzinfo=UTC)
         cats = {"agent": [_item("T", published_at=dt)], "stock": [], "world": []}
         html = render_html(cats, tz="UTC")
         assert "2026-08-07 00:30" in html

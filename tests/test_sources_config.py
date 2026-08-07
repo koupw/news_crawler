@@ -13,8 +13,9 @@ Covers:
 
 from __future__ import annotations
 
-import pytest
+import pathlib
 
+import pytest
 
 VALID_TOML = """\
 [[agent]]
@@ -40,7 +41,7 @@ kind = "rss"
 """
 
 
-def _write(tmp_path, filename: str, content: str) -> "pathlib.Path":
+def _write(tmp_path, filename: str, content: str) -> pathlib.Path:
     p = tmp_path / filename
     p.write_text(content, encoding="utf-8")
     return p

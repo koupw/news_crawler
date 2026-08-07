@@ -15,8 +15,8 @@ Timezone handling
 from __future__ import annotations
 
 import html
-from datetime import datetime, timezone
-from typing import Iterable
+from collections.abc import Iterable
+from datetime import UTC, datetime
 from zoneinfo import ZoneInfo
 
 from news_digest.models import NewsItem
@@ -59,7 +59,7 @@ def _ordered_sections(categories: dict[str, list[NewsItem]]) -> list[str]:
     for k in SECTION_ORDER:
         if k in categories:
             keys.append(k)
-    for k in categories.keys():
+    for k in categories:
         if k not in keys:
             keys.append(k)
     return keys
@@ -76,7 +76,7 @@ def _normalize_dt(dt: datetime | None) -> datetime | None:
     if dt is None:
         return None
     if dt.tzinfo is None:
-        return dt.replace(tzinfo=timezone.utc)
+        return dt.replace(tzinfo=UTC)
     return dt
 
 
