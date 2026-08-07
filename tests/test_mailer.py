@@ -286,14 +286,14 @@ def test_exceptions_do_not_leak_password_in_repr_or_str() -> None:
 
 def _settings_smtp_unset(**overrides: object) -> Settings:
     """Settings with all SMTP fields left at their None defaults."""
-    base = dict(
-        smtp_host=None,
-        smtp_port=None,
-        smtp_user=None,
-        smtp_password=None,
-        mail_from=None,
-        mail_to=None,
-    )
+    base = {
+        "smtp_host": None,
+        "smtp_port": None,
+        "smtp_user": None,
+        "smtp_password": None,
+        "mail_from": None,
+        "mail_to": None,
+    }
     base.update(overrides)
     return Settings(**base)  # type: ignore[arg-type]
 

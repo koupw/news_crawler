@@ -196,7 +196,7 @@ selectors = { article = ".news-item", title = "h2 a" }
 
 ```bash
 uv sync --group dev
-uv run pytest          # 142 个测试
+uv run pytest          # 当前 142 个测试,会随新增测试增长
 uv run ruff check src tests
 ```
 
