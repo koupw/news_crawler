@@ -1,0 +1,22 @@
+# Fake sources manifest for local e2e QA (Todo 11).
+# Each source points at a local HTTP server serving qa/fixtures/ (started by
+# qa/run_e2e_local.py) on 127.0.0.1:8765. If port 8765 is busy the runner
+# picks a free port and writes a temp copy of this file.
+# Each feed has 12 raw items: 9 dated unique + 1 undated (renders "—") +
+# 2 duplicate titles (one dated dup, one undated dup) → 10 unique per feed,
+# exercising dedup AND the missing-timestamp path in one pass.
+
+[[agent]]
+name = "Fake Agent Feed"
+url = "http://127.0.0.1:8765/fake_agent.xml"
+kind = "rss"
+
+[[stock]]
+name = "Fake Stock Feed"
+url = "http://127.0.0.1:8765/fake_stock.xml"
+kind = "rss"
+
+[[world]]
+name = "Fake World Feed"
+url = "http://127.0.0.1:8765/fake_world.xml"
+kind = "rss"

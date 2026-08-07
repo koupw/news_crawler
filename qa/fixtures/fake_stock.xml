@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0">
+  <channel>
+    <title>Fake Stock Feed</title>
+    <link>https://example.com/fake-stock</link>
+    <description>Fake stock-category RSS for e2e QA: 9 dated unique + 1 undated unique + 2 duplicate titles.</description>
+    <language>zh-cn</language>
+
+    <item>
+      <title>沪指午后翻红收复3300点</title>
+      <link>https://example.com/stock/shanghai-3300</link>
+      <description>券商板块集体拉升带动指数走强。</description>
+      <pubDate>Mon, 15 Jul 2025 07:30:00 GMT</pubDate>
+      <guid>https://example.com/stock/shanghai-3300</guid>
+    </item>
+
+    <item>
+      <title>央行开展3000亿元MLF操作</title>
+      <link>https://example.com/stock/mlf-3000</link>
+      <description>中标利率维持不变,呵护市场流动性。</description>
+      <pubDate>2025-07-15T06:00:00+00:00</pubDate>
+      <guid>https://example.com/stock/mlf-3000</guid>
+    </item>
+
+    <item>
+      <title>北向资金半日净买入超80亿元</title>
+      <link>https://example.com/stock/northbound-80</link>
+      <description>外资重点加仓新能源与消费板块。</description>
+      <pubDate>Tue, 15 Jul 2025 05:45:00 +0800</pubDate>
+      <guid>https://example.com/stock/northbound-80</guid>
+    </item>
+
+    <item>
+      <title>半导体板块掀涨停潮</title>
+      <link>https://example.com/stock/semi-limit-up</link>
+      <description>设备与材料概念股集体大涨。</description>
+      <pubDate>2025-07-14T09:30:00Z</pubDate>
+      <guid>https://example.com/stock/semi-limit-up</guid>
+    </item>
+
+    <item>
+      <title>两部门发文支持中小企业数字化转型</title>
+      <link>https://example.com/stock/sme-digital</link>
+      <description>将安排专项资金给予补贴支持。</description>
+      <pubDate>Sun, 13 Jul 2025 23:00:00 GMT</pubDate>
+      <guid>https://example.com/stock/sme-digital</guid>
+    </item>
+
+    <item>
+      <title>人民币汇率中间价上调126个基点</title>
+      <link>https://example.com/stock/rmb-fx</link>
+      <description>美元指数走弱推动人民币升值。</description>
+      <pubDate>2025-07-13T01:15:00+00:00</pubDate>
+      <guid>https://example.com/stock/rmb-fx</guid>
+    </item>
+
+    <item>
+      <title>新能源车6月销量同比增长35%</title>
+      <link>https://example.com/stock/nev-june</link>
+      <description>乘联会公布月度零售数据。</description>
+      <pubDate>Sat, 12 Jul 2025 10:00:00 GMT</pubDate>
+      <guid>https://example.com/stock/nev-june</guid>
+    </item>
+
+    <item>
+      <title>国债期货全线收涨</title>
+      <link>https://example.com/stock/t-bond-futures</link>
+      <description>长端收益率下行提振债市情绪。</description>
+      <pubDate>2025-07-11T08:45:00+00:00</pubDate>
+      <guid>https://example.com/stock/t-bond-futures</guid>
+    </item>
+
+    <item>
+      <title>黄金价格创历史新高</title>
+      <link>https://example.com/stock/gold-ath</link>
+      <description>避险需求升温推动金价突破阻力位。</description>
+      <pubDate>Fri, 11 Jul 2025 14:00:00 GMT</pubDate>
+      <guid>https://example.com/stock/gold-ath</guid>
+    </item>
+
+    <!-- item 10: NO pubDate — must render "—" -->
+    <item>
+      <title>某头部券商拟发行300亿元公司债</title>
+      <link>https://example.com/stock/broker-bond</link>
+      <description>Undated item — tests missing-timestamp rendering.</description>
+      <guid>https://example.com/stock/broker-bond</guid>
+    </item>
+
+    <!-- item 11: duplicate title of item 1 -->
+    <item>
+      <title>沪指午后翻红收复3300点</title>
+      <link>https://example.com/stock/shanghai-3300-dup</link>
+      <description>Duplicate title, different link — tests dedupe.</description>
+      <pubDate>Tue, 15 Jul 2025 08:00:00 GMT</pubDate>
+      <guid>https://example.com/stock/shanghai-3300-dup</guid>
+    </item>
+
+    <!-- item 12: duplicate title of item 10 (undated) -->
+    <item>
+      <title>某头部券商拟发行300亿元公司债</title>
+      <link>https://example.com/stock/broker-bond-dup</link>
+      <description>Duplicate undated title, different link.</description>
+      <guid>https://example.com/stock/broker-bond-dup</guid>
+    </item>
+
+  </channel>
+</rss>

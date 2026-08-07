@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0">
+  <channel>
+    <title>Fake World Feed</title>
+    <link>https://example.com/fake-world</link>
+    <description>Fake world-category RSS for e2e QA: 9 dated unique + 1 undated unique + 2 duplicate titles.</description>
+    <language>zh-cn</language>
+
+    <item>
+      <title>联合国安理会通过新一轮停火决议</title>
+      <link>https://example.com/world/un-ceasefire</link>
+      <description>15个理事国中14国投赞成票。</description>
+      <pubDate>Mon, 15 Jul 2025 16:00:00 GMT</pubDate>
+      <guid>https://example.com/world/un-ceasefire</guid>
+    </item>
+
+    <item>
+      <title>美联储主席暗示9月或启动降息</title>
+      <link>https://example.com/world/fed-sept-cut</link>
+      <description>通胀数据连续两个月回落。</description>
+      <pubDate>2025-07-15T02:00:00+00:00</pubDate>
+      <guid>https://example.com/world/fed-sept-cut</guid>
+    </item>
+
+    <item>
+      <title>欧盟宣布对美钢铝关税反制措施</title>
+      <link>https://example.com/world/eu-retaliatory</link>
+      <description>涉及商品价值约280亿欧元。</description>
+      <pubDate>Tue, 15 Jul 2025 12:30:00 +0200</pubDate>
+      <guid>https://example.com/world/eu-retaliatory</guid>
+    </item>
+
+    <item>
+      <title>日本央行意外上调长期利率目标</title>
+      <link>https://example.com/world/boj-yield</link>
+      <description>日元短线走强,日经指数承压。</description>
+      <pubDate>2025-07-14T04:00:00Z</pubDate>
+      <guid>https://example.com/world/boj-yield</guid>
+    </item>
+
+    <item>
+      <title>非洲多国签署跨境电力互联协议</title>
+      <link>https://example.com/world/africa-grid</link>
+      <description>旨在缓解区域性电力短缺问题。</description>
+      <pubDate>Sun, 13 Jul 2025 22:00:00 GMT</pubDate>
+      <guid>https://example.com/world/africa-grid</guid>
+    </item>
+
+    <item>
+      <title>国际货币基金组织上调全球增长预期</title>
+      <link>https://example.com/world/imf-outlook</link>
+      <description>主要得益于新兴市场经济韧性。</description>
+      <pubDate>2025-07-13T09:45:00+00:00</pubDate>
+      <guid>https://example.com/world/imf-outlook</guid>
+    </item>
+
+    <item>
+      <title>南极冰川崩解面积创纪录</title>
+      <link>https://example.com/world/antarctic-calving</link>
+      <description>科研团队称与海洋暖化直接相关。</description>
+      <pubDate>Sat, 12 Jul 2025 18:00:00 GMT</pubDate>
+      <guid>https://example.com/world/antarctic-calving</guid>
+    </item>
+
+    <item>
+      <title>印度成功试射新一代潜射弹道导弹</title>
+      <link>https://example.com/world/india-slbm</link>
+      <description>射程覆盖约5000公里。</description>
+      <pubDate>2025-07-12T03:30:00+00:00</pubDate>
+      <guid>https://example.com/world/india-slbm</guid>
+    </item>
+
+    <item>
+      <title>全球最大集装箱船在沪交付</title>
+      <link>https://example.com/world/largest-boxship</link>
+      <description>载箱量达2.4万标准箱。</description>
+      <pubDate>Fri, 11 Jul 2025 11:00:00 GMT</pubDate>
+      <guid>https://example.com/world/largest-boxship</guid>
+    </item>
+
+    <!-- item 10: NO pubDate — must render "—" -->
+    <item>
+      <title>多国科学家联合启动深海探测计划</title>
+      <link>https://example.com/world/deep-sea-plan</link>
+      <description>Undated item — tests missing-timestamp rendering.</description>
+      <guid>https://example.com/world/deep-sea-plan</guid>
+    </item>
+
+    <!-- item 11: duplicate title of item 1 -->
+    <item>
+      <title>联合国安理会通过新一轮停火决议</title>
+      <link>https://example.com/world/un-ceasefire-dup</link>
+      <description>Duplicate title, different link — tests dedupe.</description>
+      <pubDate>Tue, 15 Jul 2025 20:00:00 GMT</pubDate>
+      <guid>https://example.com/world/un-ceasefire-dup</guid>
+    </item>
+
+    <!-- item 12: duplicate title of item 10 (undated) -->
+    <item>
+      <title>多国科学家联合启动深海探测计划</title>
+      <link>https://example.com/world/deep-sea-plan-dup</link>
+      <description>Duplicate undated title, different link.</description>
+      <guid>https://example.com/world/deep-sea-plan-dup</guid>
+    </item>
+
+  </channel>
+</rss>

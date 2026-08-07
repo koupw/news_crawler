@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0">
+  <channel>
+    <title>Fake AI Agent Feed</title>
+    <link>https://example.com/fake-agent</link>
+    <description>Fake agent-category RSS for e2e QA (derived from tests/fixtures/sample_rss.xml, extended to 12 items: 9 dated unique + 1 undated unique + 2 duplicate titles).</description>
+    <language>en-us</language>
+
+    <item>
+      <title>New GPT-5 Released with Multimodal Reasoning</title>
+      <link>https://example.com/blog/gpt5-released</link>
+      <description>OpenAI announced GPT-5 today with advanced reasoning capabilities.</description>
+      <pubDate>Mon, 15 Jul 2025 14:30:00 GMT</pubDate>
+      <guid>https://example.com/blog/gpt5-released</guid>
+    </item>
+
+    <item>
+      <title>Claude 4 Family Expands</title>
+      <link>https://example.com/blog/claude4-expands</link>
+      <description>Anthropic expands the Claude 4 family with new specialized models.</description>
+      <pubDate>2025-07-10T09:15:00+00:00</pubDate>
+      <guid>https://example.com/blog/claude4-expands</guid>
+    </item>
+
+    <item>
+      <title>Gemini &amp; PaLI-3 Break Vision Benchmarks</title>
+      <link>https://example.com/blog/gemini-pali3</link>
+      <description>Google's latest model achieves SOTA on multiple vision benchmarks.</description>
+      <pubDate>Wed, 02 Jul 2025 18:00:00 -0700</pubDate>
+      <guid>https://example.com/blog/gemini-pali3</guid>
+    </item>
+
+    <item>
+      <title>Open-Source Llama 4 Scout &amp; Maverick Available</title>
+      <link>https://example.com/blog/llama4</link>
+      <description>Meta releases Llama 4 Scout and Maverick with mixture-of-experts.</description>
+      <pubDate>Fri, 11 Jul 2025 08:00:00 +0000</pubDate>
+      <guid>https://example.com/blog/llama4</guid>
+    </item>
+
+    <item>
+      <title>Weekly AI Roundup</title>
+      <link>https://example.com/blog/weekly-roundup</link>
+      <description>A roundup with &lt;code&gt;HTML entities&lt;/code&gt; in the description.</description>
+      <pubDate>Sat, 12 Jul 2025 08:00:00 +0000</pubDate>
+      <guid>https://example.com/blog/weekly-roundup</guid>
+    </item>
+
+    <item>
+      <title>AI Chip Startup Raises $300M Series C</title>
+      <link>https://example.com/blog/ai-chip-300m</link>
+      <description>Startup builds inference accelerators for edge workloads.</description>
+      <pubDate>2025-07-13T11:45:00Z</pubDate>
+      <guid>https://example.com/blog/ai-chip-300m</guid>
+    </item>
+
+    <item>
+      <title>Multimodal Agents Outperform Single-Model Pipelines</title>
+      <link>https://example.com/blog/multimodal-agents</link>
+      <description>New benchmark shows agentic pipelines win on long-horizon tasks.</description>
+      <pubDate>Sun, 13 Jul 2025 20:00:00 GMT</pubDate>
+      <guid>https://example.com/blog/multimodal-agents</guid>
+    </item>
+
+    <item>
+      <title>Diffusion Models Reach Video Generation Milestone</title>
+      <link>https://example.com/blog/diffusion-video</link>
+      <description>Long-form video generation hits 2 minutes with temporal consistency.</description>
+      <pubDate>2025-07-14T06:30:00+08:00</pubDate>
+      <guid>https://example.com/blog/diffusion-video</guid>
+    </item>
+
+    <item>
+      <title>OpenAI Unveils Cheaper Fine-Tuning API</title>
+      <link>https://example.com/blog/cheaper-finetune</link>
+      <description>Fine-tuning prices drop 40% with new quantization presets.</description>
+      <pubDate>Mon, 14 Jul 2025 09:00:00 GMT</pubDate>
+      <guid>https://example.com/blog/cheaper-finetune</guid>
+    </item>
+
+    <!-- item 10: NO pubDate — must render "—" and survive dedup -->
+    <item>
+      <title>Rumored Open-Source Reasoning Model Leaks</title>
+      <link>https://example.com/blog/leaked-reasoning-model</link>
+      <description>Undated item — tests the missing-timestamp rendering path.</description>
+      <guid>https://example.com/blog/leaked-reasoning-model</guid>
+    </item>
+
+    <!-- item 11: duplicate title of item 1 (different URL) — must be deduped -->
+    <item>
+      <title>New GPT-5 Released with Multimodal Reasoning</title>
+      <link>https://example.com/blog/gpt5-rereleased</link>
+      <description>Duplicate title, different link — tests dedupe downstream.</description>
+      <pubDate>Tue, 16 Jul 2025 10:00:00 GMT</pubDate>
+      <guid>https://example.com/blog/gpt5-rereleased</guid>
+    </item>
+
+    <!-- item 12: duplicate title of item 10 (different URL, also undated) — must be deduped -->
+    <item>
+      <title>Rumored Open-Source Reasoning Model Leaks</title>
+      <link>https://example.com/blog/leaked-reasoning-model-2</link>
+      <description>Duplicate undated title, different link.</description>
+      <guid>https://example.com/blog/leaked-reasoning-model-2</guid>
+    </item>
+
+  </channel>
+</rss>
