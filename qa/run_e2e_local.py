@@ -85,7 +85,7 @@ def wait_for_server(port: int, timeout: float = 10.0) -> bool:
     return False
 
 
-def section_item_rows(soup: "object") -> dict[str, list]:
+def section_item_rows(soup: object) -> dict[str, list]:
     """Map section title -> list of item <tr> elements (border-bottom rows)."""
     from bs4 import BeautifulSoup
 
@@ -153,6 +153,7 @@ def main() -> int:
         capture_output=True,
         text=True,
         timeout=120,
+        check=False,  # exit code asserted below (manual check, not exception-based)
     )
     cli_out = (proc.stdout or "") + (proc.stderr or "")
     print("--- CLI output ---")

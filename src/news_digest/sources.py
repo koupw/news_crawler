@@ -7,8 +7,6 @@ independently; failures in one source do not affect others.
 from __future__ import annotations
 
 import logging
-import time
-from datetime import UTC, datetime
 from typing import TYPE_CHECKING
 from urllib.parse import urljoin
 
@@ -17,6 +15,12 @@ import httpx
 from bs4 import BeautifulSoup
 
 from news_digest.models import NewsItem
+from news_digest.timeparse import (
+    parse_feedparser_time as _parse_feedparser_time,
+)
+from news_digest.timeparse import (
+    parse_time_string as _parse_time_string,
+)
 
 if TYPE_CHECKING:
     from news_digest.sources_config import SourceConfig
@@ -140,72 +144,6 @@ def _parse_rss(content: str, source_name: str, category: str) -> list[NewsItem]:
         )
 
     return items
-
-
-def _parse_feedparser_time(entry: feedparser.FeedParserDict) -> datetime | None:
-    """Extract published time from feedparser entry → aware UTC datetime or None.
-
-    feedparser provides ``published_parsed`` as a ``time.struct_time`` in UTC.
-    """
-    # Prefer published_parsed (struct_time in UTC)
-    if hasattr(entry, "published_parsed") and entry.published_parsed is not None:
-        return _struct_time_to_utc(entry.published_parsed)
-
-    # Fallback: published (string) — try parsing
-    if hasattr(entry, "published") and entry.published:
-        return _parse_time_string(entry.published)
-
-    return None
-
-
-def _struct_time_to_utc(tm: time.struct_time) -> datetime:
-    """Convert time.struct_time to aware UTC datetime."""
-    # feedparser's struct_time is already in UTC
-    return datetime(*tm[:6], tzinfo=UTC)
-
-
-def _parse_time_string(time_str: str) -> datetime | None:
-    """Parse various time string formats → aware UTC datetime or None."""
-    time_str = time_str.strip()
-    if not time_str:
-        return None
-
-    # Try ISO8601 formats
-    for fmt in (
-        "%Y-%m-%dT%H:%M:%S%z",  # 2025-07-10T09:15:00+00:00
-        "%Y-%m-%dT%H:%M:%SZ",   # 2025-07-10T09:15:00Z
-        "%Y-%m-%d %H:%M:%S%z",  # 2025-07-10 09:15:00+00:00
-        "%Y-%m-%d %H:%M:%S",    # 2025-07-10 09:15:00 (assume UTC)
-        "%Y-%m-%d",              # 2025-07-10 (date only)
-    ):
-        try:
-            dt = datetime.strptime(  # noqa: DTZ007 — loop matches both aware (%z) and naive formats
-                time_str, fmt
-            )
-            # Ensure timezone-aware
-            if dt.tzinfo is None:
-                dt = dt.replace(tzinfo=UTC)
-            else:
-                # Convert to UTC
-                dt = dt.astimezone(UTC)
-            return dt
-        except ValueError:
-            continue
-
-    # Try RFC822 (common in RSS)
-    try:
-        from email.utils import parsedate_to_datetime
-        dt = parsedate_to_datetime(time_str)
-        if dt.tzinfo is None:
-            dt = dt.replace(tzinfo=UTC)
-        else:
-            dt = dt.astimezone(UTC)
-        return dt
-    except (ValueError, TypeError):
-        pass
-
-    logger.debug("Could not parse time string: %r", time_str)
-    return None
 
 
 def _parse_html(content: str, cfg: SourceConfig, category: str) -> list[NewsItem]:
