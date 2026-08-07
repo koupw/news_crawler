@@ -1,0 +1,29 @@
+# VCS
+.git
+.gitignore
+
+# Agent tool state
+.omo
+.codegraph
+
+# Python
+.venv
+__pycache__
+*.py[cod]
+.pytest_cache
+.ruff_cache
+*.egg-info
+dist
+build
+
+# Data & secrets
+data
+.env
+.env.example
+
+# IDE / OS
+.idea
+.vscode
+*.swp
+.DS_Store
+Thumbs.db

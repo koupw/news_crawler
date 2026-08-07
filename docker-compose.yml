@@ -1,0 +1,20 @@
+services:
+  news-digest:
+    build: .
+    image: news-digest:latest
+    container_name: news-digest
+    # SMTP/MAIL_* credentials — create from .env.example (gitignored).
+    env_file: .env
+    volumes:
+      # state.json + digest.html persist on the host. On native Linux the
+      # directory must be writable by uid 1000 (the container's non-root
+      # appuser): `mkdir -p data && chown 1000:1000 data`.
+      - ./data:/app/data
+    restart: always
+    # Mirrors the Dockerfile HEALTHCHECK (compose can override if needed).
+    healthcheck:
+      test: ["CMD", "python", "/app/healthcheck.py"]
+      start_period: 300s
+      interval: 30s
+      timeout: 10s
+      retries: 3
