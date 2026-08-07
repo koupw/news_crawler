@@ -11,7 +11,7 @@ File layout::
     name = "Anthropic News"
     url = "https://www.anthropic.com/news"
     kind = "html"
-    selectors = { title = "h1", body = "article" }
+    selectors = { article = "article.news-item", title = "h2.title a" }
 
     [[stock]]
     ...
@@ -21,8 +21,21 @@ File layout::
 
 Top-level keys are *category* names (only ``agent``, ``stock``, ``world`` are
 allowed). Each category is an array of sources. Each source must have at least
-``name``, ``url``, and ``kind`` (one of ``rss`` or ``html``); ``selectors`` is
-an optional ``dict[str, str]``.
+``name``, ``url``, and ``kind`` (one of ``rss`` or ``html``).
+
+``selectors`` (optional, for ``kind="html"`` only) is a table with canonical keys:
+
+- ``article`` (required): CSS selector for the repeating article container
+  (e.g. ``"article.news-item"``, ``"li.item"``, ``".list-item"``).
+- ``title`` (required): CSS selector for the title element within each article
+  (e.g. ``"h2.title a"``, ``".headline"``, ``"a"``).
+- ``summary`` (optional): CSS selector for the summary/description element.
+- ``time`` (optional): CSS selector for the timestamp element (should have a
+  ``datetime`` attribute or parseable text content).
+
+Example::
+
+    selectors = { article = "article.news-item", title = "h2.title a", summary = "p.desc", time = "time" }
 """
 
 from __future__ import annotations
@@ -38,7 +51,12 @@ VALID_CATEGORIES: frozenset[str] = frozenset({"agent", "stock", "world"})
 
 @dataclass(frozen=True)
 class SourceConfig:
-    """One news source entry."""
+    """One news source entry.
+    
+    For ``kind="html"``, ``selectors`` is a dict with canonical keys:
+    ``article`` (required), ``title`` (required), ``summary`` (optional),
+    ``time`` (optional). See module docstring for details.
+    """
 
     name: str
     url: str

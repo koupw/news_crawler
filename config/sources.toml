@@ -1,6 +1,10 @@
 # News sources manifest for news_digest.
 # Structure: [[category]] array-of-tables; each entry requires name/url/kind.
-# kind ∈ {"rss", "html"}; selectors (optional) = { title = "...", body = "..." }.
+# kind ∈ {"rss", "html"}; selectors (optional, for html only) use canonical keys:
+#   article (required): CSS selector for repeating article container
+#   title (required): CSS selector for title element within article
+#   summary (optional): CSS selector for summary/description
+#   time (optional): CSS selector for timestamp element
 #
 # Reachability tested on 2026-08-07 from WSL dev machine.
 # Overseas sources require proxy (-x http://$HOST_IP:7897); CN sources direct.
@@ -35,13 +39,13 @@ name = "Hugging Face Blog"
 url = "https://huggingface.co/blog/feed.xml"
 kind = "rss"
 
-[[agent]]
-name = "机器之心"
-url = "https://www.jiqizhixin.com/articles"
-kind = "html"
-selectors = { title = "h1", body = "article" }
-
 # --- unreachable agent candidates (commented out) ---
+# [[agent]]
+# name = "机器之心"
+# url = "https://www.jiqizhixin.com/articles"
+# kind = "html"
+# # reason: selector-pending: no SSR content - page is fully JS-rendered, no parseable items with static HTML.
+#
 # [[agent]]
 # name = "机器之心 RSS"
 # url = "https://www.jiqizhixin.com/rss"
@@ -64,51 +68,51 @@ selectors = { title = "h1", body = "article" }
 # Stock (A-share / financial flash) — HTML
 # =============================================================================
 
-[[stock]]
-name = "财联社电报"
-url = "https://www.cls.cn/telegraph"
-kind = "html"
-selectors = { title = "title", body = ".telegraph-content-box" }
+# [[stock]]
+# name = "财联社电报"
+# url = "https://www.cls.cn/telegraph"
+# kind = "html"
+# # reason: selector-pending: no SSR content - page is fully JS-rendered, no parseable items with static HTML.
 
 [[stock]]
 name = "新浪财经 7x24"
 url = "https://finance.sina.com.cn/7x24/"
 kind = "html"
-selectors = { title = "title", body = ".feed-card-item" }
+selectors = { article = ".seaio_list div", title = "a" }
 
 [[stock]]
 name = "东方财富快讯"
 url = "https://kuaixun.eastmoney.com/"
 kind = "html"
-selectors = { title = "title", body = ".newslist" }
+selectors = { article = "ul li", title = "a" }
 
 # =============================================================================
 # World (international news) — HTML
 # =============================================================================
 
-[[world]]
-name = "环球网国际"
-url = "https://world.huanqiu.com/"
-kind = "html"
-selectors = { title = "title", body = ".news-list" }
+# [[world]]
+# name = "环球网国际"
+# url = "https://world.huanqiu.com/"
+# kind = "html"
+# # reason: selector-pending: no SSR content - page is fully JS-rendered, no parseable items with static HTML.
 
 [[world]]
 name = "新浪国际"
 url = "https://news.sina.com.cn/world/"
 kind = "html"
-selectors = { title = "title", body = ".news-item" }
+selectors = { article = ".news-item", title = "h2 a" }
 
 [[world]]
 name = "新华网国际"
 url = "http://www.news.cn/world/"
 kind = "html"
-selectors = { title = "title", body = ".news-list" }
+selectors = { article = "li", title = "a" }
 
 [[world]]
 name = "中新网国际"
 url = "https://www.chinanews.com.cn/world/"
 kind = "html"
-selectors = { title = "title", body = ".content_list" }
+selectors = { article = ".news-list li", title = "a" }
 
 # --- unreachable world candidates (commented out) ---
 # [[world]]
