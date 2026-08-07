@@ -277,3 +277,76 @@ def test_exceptions_do_not_leak_password_in_repr_or_str() -> None:
     e = exc_info.value
     assert pwd not in str(e)
     assert pwd not in repr(e)
+
+
+# ---------------------------------------------------------------------------
+# Send-time SMTP config validation (SMTP fields are optional in Settings)
+# ---------------------------------------------------------------------------
+
+
+def _settings_smtp_unset(**overrides: object) -> Settings:
+    """Settings with all SMTP fields left at their None defaults."""
+    base = dict(
+        smtp_host=None,
+        smtp_port=None,
+        smtp_user=None,
+        smtp_password=None,
+        mail_from=None,
+        mail_to=None,
+    )
+    base.update(overrides)
+    return Settings(**base)  # type: ignore[arg-type]
+
+
+def test_send_digest_raises_mail_send_error_when_smtp_unset() -> None:
+    """send_digest with all SMTP fields None raises MailSendError (not ValidationError).
+
+    Missing field names must appear in the error message; the message must NOT
+    contain any secret material.
+    """
+    settings = _settings_smtp_unset()
+
+    with pytest.raises(MailSendError) as exc_info:
+        send_digest(settings, "<html>", "plain")
+
+    err_str = str(exc_info.value)
+    assert "SMTP not configured" in err_str
+    assert "smtp_host" in err_str
+    assert "smtp_port" in err_str
+    assert "smtp_user" in err_str
+    assert "smtp_password" in err_str
+    assert "mail_from" in err_str
+    assert "mail_to" in err_str
+
+
+def test_send_digest_lists_only_missing_fields() -> None:
+    """Partial config: only the actually-missing fields are listed."""
+    settings = _settings_smtp_unset(
+        smtp_host="smtp.example.com",
+        smtp_port=465,
+        smtp_user="user@example.com",
+        smtp_password=SecretStr("secret"),
+        mail_from="from@example.com",
+    )
+
+    with pytest.raises(MailSendError) as exc_info:
+        send_digest(settings, "<html>", "plain")
+
+    err_str = str(exc_info.value)
+    assert "mail_to" in err_str
+    assert "smtp_host" not in err_str
+    assert "smtp_password" not in err_str
+
+
+def test_send_digest_smtp_unset_does_not_leak_secrets() -> None:
+    """Even with SMTP unset, error message must not contain secret-like material."""
+    settings = _settings_smtp_unset(
+        smtp_password=SecretStr("SUPER-SECRET-LEAK-CHECK"),
+    )
+
+    with pytest.raises(MailSendError) as exc_info:
+        send_digest(settings, "<html>", "plain")
+
+    err_str = str(exc_info.value)
+    assert "SUPER-SECRET-LEAK-CHECK" not in err_str
+    assert "SUPER-SECRET-LEAK-CHECK" not in repr(exc_info.value)

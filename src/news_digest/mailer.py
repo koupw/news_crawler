@@ -4,7 +4,8 @@ Public API
 ----------
 - ``send_digest(settings, html, plain) -> None``
 - ``MailAuthError`` — raised on ``SMTPAuthenticationError`` (bad user/password).
-- ``MailSendError`` — raised on any other SMTP / transport failure.
+- ``MailSendError`` — raised on any other SMTP / transport failure, or when
+  required SMTP fields are not configured (None / empty).
 
 Port handling
 -------------
@@ -84,8 +85,30 @@ def send_digest(settings: Settings, html: str, plain: str) -> None:
     MailAuthError
         If the SMTP server rejects the credentials.
     MailSendError
-        For any other SMTP / transport failure (connection, timeout, …).
+        For any other SMTP / transport failure (connection, timeout, …),
+        **or** if required SMTP fields are not configured (None / empty).
     """
+    # Precondition: SMTP fields must be set. Validate before touching the network.
+    missing: list[str] = []
+    if not settings.smtp_host:
+        missing.append("smtp_host")
+    if settings.smtp_port is None:
+        missing.append("smtp_port")
+    if not settings.smtp_user:
+        missing.append("smtp_user")
+    if settings.smtp_password is None:
+        missing.append("smtp_password")
+    if not settings.mail_from:
+        missing.append("mail_from")
+    if not settings.mail_to:
+        missing.append("mail_to")
+    if missing:
+        raise MailSendError(
+            settings.smtp_host or "unset",
+            settings.smtp_port or 0,
+            f"SMTP not configured: missing {', '.join(missing)}",
+        )
+
     host = settings.smtp_host
     port = settings.smtp_port
     today = datetime.now(ZoneInfo(settings.tz)).strftime("%Y-%m-%d")

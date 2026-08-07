@@ -6,7 +6,7 @@ Covers:
 - MAIL_TO comma-separated list parsing
 - Defaults for SCHEDULE_TIME, TZ, LOG_LEVEL, SOURCES_FILE
 - Invalid SMTP_PORT (non-numeric) → ValidationError
-- Missing required SMTP_password → ValidationError
+- SMTP fields default to None when env vars unset (dry-run without SMTP)
 """
 
 from __future__ import annotations
@@ -103,14 +103,23 @@ def test_invalid_smtp_port_raises(monkeypatch: pytest.MonkeyPatch):
         Settings()
 
 
-def test_missing_smtp_password_raises(monkeypatch: pytest.MonkeyPatch):
-    """SMTP_PASSWORD is required; omitting it must raise ValidationError."""
-    env = {k: v for k, v in MINIMAL_ENV.items() if k != "SMTP_PASSWORD"}
-    _apply_env(monkeypatch, env)
+def test_smtp_fields_default_to_none_when_unset(monkeypatch: pytest.MonkeyPatch):
+    """SMTP fields default to None when env vars are not set.
+
+    dry-run / preview must work without SMTP credentials configured.
+    """
+    _apply_env(monkeypatch, {})
     from news_digest.config import Settings
 
-    with pytest.raises(ValidationError):
-        Settings()
+    s = Settings()
+    assert s.smtp_host is None
+    assert s.smtp_port is None
+    assert s.smtp_user is None
+    assert s.smtp_password is None
+    assert s.mail_from is None
+    assert s.mail_to is None
+    assert s.schedule_time == "08:00"
+    assert s.tz == "Asia/Shanghai"
 
 
 def test_schedule_time_override(monkeypatch: pytest.MonkeyPatch):

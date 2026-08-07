@@ -57,8 +57,10 @@ class _CommaListDotEnvSource(DotEnvSettingsSource):
 class Settings(BaseSettings):
     """SMTP / scheduler configuration.
 
-    Required env vars: SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASSWORD,
-                       MAIL_FROM, MAIL_TO
+    SMTP 字段可选——仅为发送邮件所需；dry-run/预览无需配置；mailer 在真正发送时强制校验缺失项。
+
+    Required env vars (only when sending email): SMTP_HOST, SMTP_PORT, SMTP_USER,
+        SMTP_PASSWORD, MAIL_FROM, MAIL_TO
     Optional env vars (with defaults): SCHEDULE_TIME, TZ, LOG_LEVEL, SOURCES_FILE
     """
 
@@ -68,15 +70,15 @@ class Settings(BaseSettings):
         extra="ignore",
     )
 
-    # SMTP
-    smtp_host: str
-    smtp_port: int
-    smtp_user: str
-    smtp_password: SecretStr
+    # SMTP — all optional; mailer.send_digest() validates at send-time.
+    smtp_host: str | None = None
+    smtp_port: int | None = None
+    smtp_user: str | None = None
+    smtp_password: SecretStr | None = None
 
     # Email recipients
-    mail_from: str
-    mail_to: list[str]
+    mail_from: str | None = None
+    mail_to: list[str] | None = None
 
     # Scheduler
     schedule_time: str = "08:00"
