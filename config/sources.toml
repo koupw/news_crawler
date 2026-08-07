@@ -1,0 +1,118 @@
+# News sources manifest for news_digest.
+# Structure: [[category]] array-of-tables; each entry requires name/url/kind.
+# kind ∈ {"rss", "html"}; selectors (optional) = { title = "...", body = "..." }.
+#
+# Reachability tested on 2026-08-07 from WSL dev machine.
+# Overseas sources require proxy (-x http://$HOST_IP:7897); CN sources direct.
+# Unreachable sources are kept as comments with reason; see config/SOURCES-verification.md.
+
+# =============================================================================
+# Agent (AI / tech news) — RSS preferred
+# =============================================================================
+
+[[agent]]
+name = "VentureBeat AI"
+url = "https://venturebeat.com/category/ai/feed"
+kind = "rss"
+
+[[agent]]
+name = "TechCrunch AI"
+url = "https://techcrunch.com/category/artificial-intelligence/feed/"
+kind = "rss"
+
+[[agent]]
+name = "The Verge AI"
+url = "https://www.theverge.com/rss/ai-artificial-intelligence/index.xml"
+kind = "rss"
+
+[[agent]]
+name = "MIT Technology Review AI"
+url = "https://www.technologyreview.com/topic/artificial-intelligence/feed"
+kind = "rss"
+
+[[agent]]
+name = "Hugging Face Blog"
+url = "https://huggingface.co/blog/feed.xml"
+kind = "rss"
+
+[[agent]]
+name = "机器之心"
+url = "https://www.jiqizhixin.com/articles"
+kind = "html"
+selectors = { title = "h1", body = "article" }
+
+# --- unreachable agent candidates (commented out) ---
+# [[agent]]
+# name = "机器之心 RSS"
+# url = "https://www.jiqizhixin.com/rss"
+# kind = "rss"
+# # reason: 302 redirects to /data-service (HTML landing page); RSS endpoint removed.
+#
+# [[agent]]
+# name = "量子位"
+# url = "https://www.qbitai.com/feed"
+# kind = "rss"
+# # reason: 403 Forbidden (both direct and via proxy).
+#
+# [[agent]]
+# name = "InfoQ China"
+# url = "https://www.infoq.cn/feed"
+# kind = "rss"
+# # reason: 451 geo-blocked.
+
+# =============================================================================
+# Stock (A-share / financial flash) — HTML
+# =============================================================================
+
+[[stock]]
+name = "财联社电报"
+url = "https://www.cls.cn/telegraph"
+kind = "html"
+selectors = { title = "title", body = ".telegraph-content-box" }
+
+[[stock]]
+name = "新浪财经 7x24"
+url = "https://finance.sina.com.cn/7x24/"
+kind = "html"
+selectors = { title = "title", body = ".feed-card-item" }
+
+[[stock]]
+name = "东方财富快讯"
+url = "https://kuaixun.eastmoney.com/"
+kind = "html"
+selectors = { title = "title", body = ".newslist" }
+
+# =============================================================================
+# World (international news) — HTML
+# =============================================================================
+
+[[world]]
+name = "环球网国际"
+url = "https://world.huanqiu.com/"
+kind = "html"
+selectors = { title = "title", body = ".news-list" }
+
+[[world]]
+name = "新浪国际"
+url = "https://news.sina.com.cn/world/"
+kind = "html"
+selectors = { title = "title", body = ".news-item" }
+
+[[world]]
+name = "新华网国际"
+url = "http://www.news.cn/world/"
+kind = "html"
+selectors = { title = "title", body = ".news-list" }
+
+[[world]]
+name = "中新网国际"
+url = "https://www.chinanews.com.cn/world/"
+kind = "html"
+selectors = { title = "title", body = ".content_list" }
+
+# --- unreachable world candidates (commented out) ---
+# [[world]]
+# name = "澎湃新闻国际"
+# url = "https://www.thepaper.cn/channel_25951"
+# kind = "html"
+# # reason: 403 Forbidden (with or without User-Agent; also via proxy).
