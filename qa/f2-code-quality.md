@@ -132,3 +132,38 @@ No fixes available (1 hidden fix can be enabled with the `--unsafe-fixes` option
 | sources.py 覆盖率 75%(非核心) | ⚠️ 观察 | 补空标题/缺 selectors/时间文本回退用例即可 ≥80%,不阻塞 |
 
 > REJECT 理由仅 2 项:① ruff 1 个 C408(测试文件,风格级);② sources.py 306 行超限。二者均为小改动可修复,无设计级问题;核心逻辑(142 测试 + 91% 总覆盖率 + 四核心模块全部 ≥80%)质量良好。
+
+---
+
+## F2 Re-verification(2026-08-08,重构后)
+
+### 复验命令输出
+
+```
+$ wc -l src/news_digest/sources.py
+244 src/news_digest/sources.py   ← 306 → 244(≤250 ✓)
+
+$ uv run pytest -q | tail -3
+142 passed in 1.34s
+
+$ uv run ruff check src tests qa
+All checks passed!
+```
+
+### 修复摘要
+
+| 原 REJECT 项 | 修复动作 | 复验结果 |
+|---|---|---|
+| ① ruff C408 `tests/test_mailer.py:289` | 已由前序提交 `06c9d14` 修复(`dict()` → 字面量) | ✅ clean |
+| ② sources.py 306 行 > 250 | 时间解析 3 函数(`parse_feedparser_time` / `struct_time_to_utc` / `parse_time_string`)提取至 `src/news_digest/timeparse.py`(84 行);sources.py 以别名导入保持调用点不变 | ✅ 244 行 ≤250 |
+| ③(F1 提示)qa/run_e2e_local.py PLW1510 | `subprocess.run` 显式 `check=False`(脚本手动断言 `proc.returncode == 0`,非异常式) | ✅ clean |
+
+### 行为验证
+
+- 142 测试全绿(零测试改动);timeparse 函数逻辑逐字保留(含 `# noqa: DTZ007`、RFC822 内联 import、logger.debug 未解析时间串)
+- sources.py 调用点不变:`_parse_feedparser_time(entry)` / `_parse_time_string(...)` 仍为私有别名
+- 全部模块 ≤250 行(scheduler.py 249 行贴近上限,后续增改注意)
+
+## VERDICT: **APPROVE**
+
+F2 三项验收全部通过:pytest 142 全绿 + ruff 全 clean + 结构 ≤250 行。核心逻辑质量良好,无设计级问题。
