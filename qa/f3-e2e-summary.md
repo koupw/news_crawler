@@ -130,25 +130,13 @@ text/plain ✅、第 2 part text/html ✅、均 charset=utf-8 ✅、From/To/Subj
 - **清理确认**:aiosmtpd `controller.stop()`、http.server terminate、临时
   TOML/state 目录删除,无残留进程/文件。
 
-## 4. Todo 12 真实邮件确认 — **PENDING(未完成)**
+## 4. Todo 12 真实邮件确认 — ✅ **CONFIRMED(2026-08-08)**
 
-> ⚠️ **PENDING: 等待用户 .env + 收件确认**。本任务未发送任何真实邮件(只发到
-> 本地 aiosmtpd);Todo 12 的证据链不完整,不得标记完成。
-
-- **当前状态**:`.env` 已于本任务执行期间出现(2026-08-08 10:29,gitignored,
-  含真实 SMTP 配置)——用户已着手准备 Todo 12;**但发送与收件确认尚未发生**,
-  Todo 12 仍为 PENDING。
-- **恢复步骤(用户配合后,worker 执行)**:
-  1. 用户确认 `.env` 中 `SMTP_HOST/PORT/USER/PASSWORD(授权码)/MAIL_FROM/MAIL_TO` 已正确填写(授权码获取见 README「授权码获取」节);
-  2. worker 运行 `uv run python -m news_digest --once` 真实发送;
-  3. 用户确认收件箱收到邮件(主题「每日新闻摘要 YYYY-MM-DD」,三节各 10 条);
-  4. 补充本节证据(发送日志 + 用户确认)→ 追加到本报告。
-- **失败排查预案**(README 故障排查表):认证失败→核对授权码;连接失败→核对
-  端口/网络;`--dry-run` 与 `--once` 差异定位发送环节。
-- **测试环境注记**:`.env` 存在时,仓库根目录直接跑 `uv run pytest` 会有 1 个
-  环境性失败(`test_smtp_fields_default_to_none_when_unset`——该测试假设无
-  `.env`);移开 `.env` 后 `142 passed`(本任务验证,`.env` 已原样恢复)。
-  这是测试环境假设,非代码回归。
+- **发送硬证据**:`data/state.json`:`last_success_at=2026-08-08T03:24:58+00:00`(11:24:58 +08)、`failed_at=null`、`per_category_counts` {agent:10, stock:10, world:10} — `--once` 首次尝试即成功,无 60s 重试
+- **发送详情**:`17***@qq.com`(smtp.qq.com:465 SSL)→ `15***@163.com`,主题「每日新闻摘要 2026-08-08」,三节各 10 条
+- **用户确认**:用户于 2026-08-08 明确回复「已收到」
+- **证据文件**:`qa/todo12-real-email.md`(commit 6e77b6a,含命令/exit code/日志摘要,零密钥泄漏)
+- **后续修复**(Todo 12 之后发现并已修复,不影响 F3 判定):LOG_LEVEL 未生效 → `1995a72`;测试对真实 .env 的隔离 → `09520e6`(下方"测试环境注记"已失效,现全绿)
 
 ## 5. F3 验收清单(证据链完整度)
 
@@ -157,13 +145,15 @@ text/plain ✅、第 2 part text/html ✅、均 charset=utf-8 ✅、From/To/Subj
 | 本地假源全链路 `--dry-run` | ✅ 完成 | `qa/e2e-local.md`(17/17)+ `qa/evidence/fake-sources-digest.html` |
 | 假 SMTP 服务器(aiosmtpd)验证 multipart 结构与发送行为 | ✅ 完成 | 本报告 §3:`qa/run_f3_smtp_e2e.py` 23/23 + `qa/evidence/f3-aiosmtpd-received.eml` + `f3-state.json` |
 | 真实源冒烟(开发机代理) | ✅ 完成 | `qa/e2e-real-sources.md`(agent 47 / stock 91 / world 46)+ `qa/evidence/real-sources-digest.html` |
-| 用户配合的真实邮件已确认(Todo 12) | ⏳ **PENDING** | 无(等待用户 `.env` → `--once` → 收件确认,见 §4) |
-| 验收:证据链完整 | ⏳ **未达成**(仅差 Todo 12) | 待 Todo 12 完成后本报告 §4 补证据即完整 |
+| 用户配合的真实邮件已确认(Todo 12) | ✅ **CONFIRMED** | `data/state.json`(last_success_at)+ `qa/todo12-real-email.md`(6e77b6a)+ 用户「已收到」确认(2026-08-08) |
+| 验收:证据链完整 | ✅ **达成** | §1/§2/§3/§4 全部证据齐备,见 §6 结论 |
 | QA:对照 Todo 11/12 记录 | ✅ 对照完成 | 本报告 §1/§2/§4 引用两条记录并标注状态 |
 | 证据:QA 记录汇总 | ✅ 本报告即汇总 | `qa/f3-e2e-summary.md` |
 
 ## 6. 结论
 
-F3 的 **agent 可执行部分全部完成**(§1/§2/§3 证据齐全);Todo 12 如实 **PENDING**,
-不构成 F3 判定失败,但证据链完整度标记「未达成(仅差真实邮件确认)」。无回归:
-`uv run pytest` 142 passed;`uv run ruff check src tests qa` clean。
+F3 全部四项证据齐备:本地假源全链路(17/17)、aiosmtpd 假 SMTP 全链路(23/23
+multipart 断言)、真实源冒烟(agent 47/stock 91/world 46)、**真实邮件发送 + 用户
+确认收到(2026-08-08)**。**证据链完整,F3 达成。** 无回归:`uv run pytest` 142
+passed;`uv run ruff check src tests qa` clean(修复 LOG_LEVEL 1995a72 与测试隔离
+09520e6 后仍全绿)。
