@@ -13,6 +13,23 @@ from __future__ import annotations
 
 import pytest
 from pydantic import SecretStr, ValidationError
+from pydantic_settings import DotEnvSettingsSource
+
+
+class _EmptyDotEnvSource(DotEnvSettingsSource):
+    """DotEnv source that yields nothing — isolates tests from the real `.env`.
+
+    `Settings(_env_file=None)` alone cannot disable dotenv here:
+    `Settings.settings_customise_sources` rebuilds the dotenv source with the
+    class-level `env_file=".env"` hardcoded, ignoring the per-instance
+    override. Substituting an empty source guarantees that values from the
+    developer's real `.env` (SMTP credentials, MAIL_TO, ...) never leak into
+    test assertions, with or without a `.env` present.
+    """
+
+    def __call__(self) -> dict[str, str | None]:
+        return {}
+
 
 # Minimal valid env fixture; tests override specific fields as needed.
 MINIMAL_ENV = {
@@ -26,13 +43,23 @@ MINIMAL_ENV = {
 
 
 def _apply_env(monkeypatch: pytest.MonkeyPatch, env: dict[str, str]) -> None:
-    """Clear SMTP*/MAIL* env vars, then set the given ones."""
+    """Clear SMTP*/MAIL* env vars, set the given ones, disable dotenv.
+
+    Dotenv is replaced with an empty source so the real `.env` (deployment
+    state) cannot influence assertions: env vars + class defaults are the only
+    sources of truth, with or without a `.env` file present.
+    """
     for key in ("SMTP_HOST", "SMTP_PORT", "SMTP_USER", "SMTP_PASSWORD",
                 "MAIL_FROM", "MAIL_TO", "SCHEDULE_TIME", "TZ",
                 "LOG_LEVEL", "SOURCES_FILE"):
         monkeypatch.delenv(key, raising=False)
     for k, v in env.items():
         monkeypatch.setenv(k, v)
+    # Patch the class the module-global lookup in Settings.settings_customise_sources
+    # resolves at instantiation time (monkeypatch auto-reverts after each test).
+    monkeypatch.setattr(
+        "news_digest.config._CommaListDotEnvSource", _EmptyDotEnvSource
+    )
 
 
 def test_valid_env_all_fields(monkeypatch: pytest.MonkeyPatch):
