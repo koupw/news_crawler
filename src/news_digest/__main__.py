@@ -20,10 +20,32 @@ Exit codes
 from __future__ import annotations
 
 import argparse
+import logging
 import sys
 
+from news_digest.config import Settings
 from news_digest.mailer import MailAuthError, MailSendError
 from news_digest.scheduler import run_dry, run_once, run_scheduled
+
+LOG_FORMAT = "%(asctime)s %(levelname)s %(name)s: %(message)s"
+
+
+def configure_logging(settings: Settings | None = None) -> None:
+    """Configure the root logger from ``settings.log_level``, writing to stdout.
+
+    Without this, the root logger has no handlers and Python's ``lastResort``
+    handler only emits WARNING+ with a bare format — INFO logs (e.g.
+    "Pipeline completed successfully", "Dry run: wrote ...") are silently
+    dropped, so ``LOG_LEVEL`` from the environment / ``.env`` had no effect.
+
+    ``logging.basicConfig`` is a no-op when the root logger already has
+    handlers, so embedding callers that configured logging themselves keep
+    their own setup. stdout is used so Docker (which collects stdout/stderr)
+    captures the digest logs.
+    """
+    settings = settings or Settings()
+    level = getattr(logging, settings.log_level.upper(), logging.INFO)
+    logging.basicConfig(level=level, format=LOG_FORMAT, stream=sys.stdout)
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -56,6 +78,8 @@ def main(argv: list[str] | None = None) -> int:
         help="Render the digest to data/digest.html without sending.",
     )
     args = parser.parse_args(argv)
+
+    configure_logging()
 
     try:
         if args.dry_run:
