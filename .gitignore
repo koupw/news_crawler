@@ -38,3 +38,8 @@ Thumbs.db
 htmlcov/
 .coverage.xml
 coverage.xml
+
+# Test / tool caches
+.pytest_cache/
+.ruff_cache/
+.coverage
