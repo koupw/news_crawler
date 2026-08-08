@@ -157,3 +157,35 @@ multipart 断言)、真实源冒烟(agent 47/stock 91/world 46)、**真实邮件
 确认收到(2026-08-08)**。**证据链完整,F3 达成。** 无回归:`uv run pytest` 142
 passed;`uv run ruff check src tests qa` clean(修复 LOG_LEVEL 1995a72 与测试隔离
 09520e6 后仍全绿)。
+
+## 7. F3 最终审查
+
+> Date: 2026-08-08 · Reviewer: final-review(F3 复审,证据链完整后给出终审裁定)
+> 范围:只读复审;未修改 src/、tests/、config/ 任何代码;未发送真实邮件。
+
+### VERDICT: APPROVE
+
+F3 四项验收证据链完整,且本次复审对全部证据做了**独立复核**(非仅转述记录),无缺口。
+
+### 证据核对表(本次逐项复核)
+
+| # | F3 原文验收 | 状态 | 独立复核证据(本复审实际执行) |
+|---|---|---|---|
+| 1 | 本地假源全链路 `--dry-run` | ✅ | `qa/e2e-local.md` 存在(17/17);`qa/evidence/fake-sources-digest.html` 复核:三节标题齐全、无「本类暂无可用内容」占位、30 条链接全部指向 `example.com`(假源特征成立) |
+| 2 | 假 SMTP(aiosmtpd)验证 multipart 结构与发送行为 | ✅ | `qa/evidence/f3-aiosmtpd-received.eml` 程序化解析:multipart/alternative、恰好 2 个 part(text/plain + text/html,均 charset=utf-8)、两 part 均含三节标题且无占位、Subject RFC2047 解码 = 「每日新闻摘要 2026-08-08」;`qa/evidence/f3-state.json`:last_success_at=2026-08-08T02:45:15+00:00、failed_at=null、{agent:10, stock:10, world:10};runner `qa/run_f3_smtp_e2e.py` 已提交可复现 |
+| 3 | 真实源冒烟(开发机代理) | ✅ | `qa/e2e-real-sources.md` 存在(agent 47 / stock 91 / world 46);`qa/evidence/real-sources-digest.html` 复核:三节齐全、30 条链接、零 `example.com` 假源链接(techcrunch.com 等真实源),与假源产物可区分 |
+| 4 | 用户配合的真实邮件已确认(Todo 12) | ✅ CONFIRMED | `data/state.json` 实时复核:last_success_at=2026-08-08T03:24:58+00:00(= last_run_at,单次成功无重试)、failed_at=null、{agent:10, stock:10, world:10};`qa/todo12-real-email.md` 与 commit 6e77b6a 在 git 历史中确认;用户「已收到」确认由 commit b2e7572(本报告 §4 更新)落档 |
+| 5 | 质量门:测试全绿 | ✅ | 本次实际运行 `uv run pytest -q` → **142 passed in 1.49s** |
+| 6 | 质量门:lint 干净 | ✅ | 本次实际运行 `uv run ruff check src tests qa` → **All checks passed!** |
+
+### 附带核验
+
+- git:HEAD = `b2e7572`(test: F3 evidence complete - real email confirmed by user),工作树干净;`6e77b6a`(Todo 12)、`1995a72`(LOG_LEVEL)、`09520e6`(测试 .env 隔离)均在历史中,顺序与报告一致。
+- 无回归确认:142 绿是在含真实 `.env` 的工作区下实测(09520e6 隔离生效)。
+- 安全:全部证据文件与记录无 SMTP 凭据泄漏(邮箱地址均已打码);aiosmtpd 会话日志中 `AUTH PLAIN ********` 掩码。
+- 已知非阻塞项(不影响 APPROVE):Hugging Face Blog 源在真实冒烟中不可达(ConnectError),agent 类其余 5 源正常,属单源故障隔离的正常表现,已在 §2 记录。
+
+### 结论
+
+F3 四项验收 + 证据链完整 + 质量门双绿,且本次终审对每项证据做了独立复核而非背书转述。
+**VERDICT: APPROVE** — F3 达成,Final Wave 闭合。
